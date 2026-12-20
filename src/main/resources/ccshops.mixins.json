@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "io.github.techtastic.ccshops.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+  ],
+  "mixins": [
+    "MixinSimpleShopTileEntity",
+    "MixinSimpleShopBlock"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

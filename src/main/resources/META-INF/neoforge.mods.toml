@@ -1,0 +1,44 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/KIFFCollective/CC-Shops/issues"
+
+[[mods]]
+modId = "ccshops"
+version = "${mod_version}"
+displayName = "CC Simple Shops Integration Addon"
+authors = "TechTastic"
+description = '''
+A small addon that lets ComputerCraft: Tweaked computers and turtles talk to Simple Shops.
+'''
+
+[[mixins]]
+config = "ccshops.mixins.json"
+
+[[dependencies.ccshops]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ccshops]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ccshops]]
+modId = "simpleshops"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.ccshops]]
+modId = "computercraft"
+type = "required"
+versionRange = "[1.120,)"
+ordering = "AFTER"
+side = "BOTH"
