@@ -1,59 +1,65 @@
 plugins {
-    id "architectury-plugin" version "3.4-SNAPSHOT"
-    id "dev.architectury.loom" version "1.1-SNAPSHOT" apply false
+    id "java-library"
+    id "net.neoforged.moddev" version "2.0.78"
 }
 
-architectury {
-    minecraft = rootProject.minecraft_version
-}
+version = mod_version
+group = maven_group
+base.archivesName = mod_id
 
-subprojects {
-    apply plugin: "dev.architectury.loom"
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-    loom {
-        silentMojangMappingsLicense()
-    }
-
-    dependencies {
-        minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
-        // The following line declares the mojmap mappings, you may use other mappings as well
-        mappings loom.officialMojangMappings()
-        // The following line declares the yarn mappings you may select this one as well.
-        // mappings "net.fabricmc:yarn:1.18.2+build.4:v2"
+repositories {
+    maven {
+        name = "SquidDev"
+        url = "https://maven.squiddev.cc"
+        content { includeGroup "cc.tweaked" }
     }
 }
 
-allprojects {
-    apply plugin: "java"
-    apply plugin: "architectury-plugin"
-    apply plugin: "maven-publish"
+neoForge {
+    version = neo_version
 
-    archivesBaseName = rootProject.archives_base_name
-    version = rootProject.mod_version
-    group = rootProject.maven_group
-
-    repositories {
-        // Add repositories to retrieve artifacts from in here.
-        // You should only use this when depending on other mods because
-        // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-        // See https://docs.gradle.org/current/userguide/declaring_repositories.html
-        // for more information about repositories.
-        repositories {
-            maven {
-                url "https://cursemaven.com"
-                content {
-                    includeGroup "curse.maven"
-                }
-            }
-        }
+    runs {
+        client { client() }
+        server { server() }
     }
 
-    tasks.withType(JavaCompile) {
-        options.encoding = "UTF-8"
-        options.release = 17
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
     }
+}
 
-    java {
-        withSourcesJar()
+// simpleshops is "All Rights Reserved" and has no official 1.21.1 build, so nothing of it lives in
+// this repository or in our jar. It is only a compile-only (and dev-run) dependency that you supply
+// locally and that stays out of git: pass -Psimpleshops_jar=<path to a 1.21.1 simpleshops jar>, or put
+// one at libs/simpleshops.jar (libs/ is gitignored).
+def simpleshopsJar = findProperty("simpleshops_jar") ?: (file("libs/simpleshops.jar").exists() ? "libs/simpleshops.jar" : null)
+
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-core-api:${cctweaked_version}"
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cctweaked_version}"
+    runtimeOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cctweaked_version}"
+
+    if (simpleshopsJar) {
+        compileOnly files(simpleshopsJar)
+        localRuntime files(simpleshopsJar)
+    } else {
+        throw new GradleException("simpleshops jar not found: pass -Psimpleshops_jar=<path> or put it at libs/simpleshops.jar (see README).")
     }
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var props = [mod_version: mod_version, minecraft_version: minecraft_version]
+    inputs.properties props
+    filesMatching("META-INF/neoforge.mods.toml") { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
 }

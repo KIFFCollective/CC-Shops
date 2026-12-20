@@ -17,3 +17,6 @@ classes/
 .vscode
 .settings
 *.launch
+# Local-only simpleshops jars (All Rights Reserved upstream; never commit)
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
